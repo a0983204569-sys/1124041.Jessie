@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>初級大人的情緒急救手冊 📖</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Comic Sans MS", "Chalkboard SE", "華康少女文字", "Balsamiq Sans", sans-serif, system-ui;
+        }
+
+        body {
+            /* 手帳網格紙背景 */
+            background-color: #f7f3ed;
+            background-image: minidisk;
+            background-size: 20px 20px;
+            background-image: linear-gradient(to right, rgba(218, 210, 198, 0.4) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(218, 210, 198, 0.4) 1px, transparent 1px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #4a3e3d;
+            overflow-x: hidden;
+        }
+
+        /* 手帳本容器外殼 */
+        .phone-container {
+            width: 100%;
+            max-width: 412px;
+            height: 846px;
+            background: #fffdf9;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(139,126,116,0.25);
+            border: 8px solid #6e5c53;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 手帳本頂部裝飾圈圈（像活頁本） */
+        .binder-rings {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            position: absolute;
+            top: 10px;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        .ring {
+            width: 12px;
+            height: 25px;
+            background: linear-gradient(to right, #dcd6cc, #b5ad9e);
+            border-radius: 6px;
+            border: 2px solid #5a4b43;
+        }
+
+        /* 電子書書頁視窗 */
+        .book-window {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background-color: #fffdf9;
+        }
+
+        /* 單頁樣式 */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            padding: 45px 24px 24px 24px;
+        }
+
+        .page.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        /* 擬真紙膠帶裝飾 */
+        .washi-tape {
+            position: absolute;
+            top: 40px;
+            right: -10px;
+            width: 100px;
+            height: 28px;
+            background: rgba(255, 182, 193, 0.7);
+            transform: rotate(15deg);
+            z-index: 10;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.05);
+            border-left: 2px dashed rgba(255,255,255,0.5);
+            border-right: 2px dashed rgba(255,255,255,0.5);
+        }
+        .washi-tape-left {
+            position: absolute;
+            top: 35px;
+            left: -15px;
+            width: 90px;
+            height: 25px;
+            background: rgba(176, 224, 230, 0.7);
+            transform: rotate(-10deg);
+            z-index: 10;
+            border-left: 2px dashed rgba(255,255,255,0.5);
+            border-right: 2px dashed rgba(255,255,255,0.5);
+        }
+
+        /* 手帳可愛標籤 */
+        .diary-tag {
+            background: #ffb8b8;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 15px 5px 15px 5px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            align-self: flex-start;
+            margin-bottom: 12px;
+            box-shadow: 2px 2px 0px #e09292;
+        }
+
+        /* 導覽按鈕控制（手帳風） */
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: #fffdf9;
+            border-top: 3px dashed #ebdcd0;
+            z-index: 99;
+        }
+
+        .nav-btn {
+            background: #ffdfba;
+            border: 2px solid #5a4b43;
+            padding: 8px 16px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            color: #5a4b43;
+            box-shadow: 3px 3px 0px #5a4b43;
+            transition: all 0.1s ease;
+        }
+
+        .nav-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #5a4b43;
+        }
+
+        .page-indicator {
+            font-size: 14px;
+            font-weight: bold;
+            color: #8c7e74;
+            background: #f0ede6;
+            padding: 4px 12px;
+            border-radius: 10px;
+        }
+
+        /* 拍立得相框風格（包覆圖片） */
+        .img-box {
+            width: 100%;
+            height: 310px;
+            background: #ffffff;
+            border-radius: 4px;
+            overflow: hidden;
+            padding: 12px 12px 35px 12px; /* 留白做拍立得效果 */
+            box-shadow: 3px 5px 15px rgba(139,126,116,0.15);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #ebdcd0;
+            position: relative;
+        }
+
+        .img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border: 1px solid #f5eee6;
+        }
+
+        /* 手帳文字對話框 */
+        .caption-box {
+            flex: 1;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #5a4b43;
+            background: #fffaf0;
+            padding: 14px;
+            border-radius: 16px;
+            border: 2px dashed #ffcc99;
+            position: relative;
+        }
+
+        /* 封面特有樣式 */
+        .page-cover {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .page-cover .img-box {
+            height: 360px;
+            border: none;
+            box-shadow: none;
+            background: transparent;
+            padding: 0;
+        }
+
+        .cover-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 15px;
+            color: #e27c7c;
+            background: #ffe3e3;
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 2px solid #e27c7c;
+            display: inline-block;
+        }
+
+        /* 第一章 手繪感清單 */
+        .pressure-list {
+            list-style: none;
+            margin-top: 5px;
+        }
+
+        .pressure-list li {
+            padding: 10px 12px;
+            background: #ffffdf;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            border: 2px solid #e6e6b8;
+            box-shadow: 2px 2px 0px #e6e6b8;
+        }
+
+        .pressure-list li span {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        /* 第二章 趣味手帳多選鈕 */
+        .quiz-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #fff;
+            margin-bottom: 10px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid #bce6e6;
+            box-shadow: 2px 2px 0px #bce6e6;
+        }
+        
+        /* 當選取時，卡片變色 */
+        .quiz-item.selected {
+            background: #e6ffff;
+            border-color: #4dd2d2;
+            box-shadow: 2px 2px 0px #4dd2d2;
+        }
+
+        .quiz-item input {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            accent-color: #4dd2d2;
+            cursor: pointer;
+        }
+
+        /* 標題樣式（手寫色塊感） */
+        .chapter-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #fff;
+            background: #a8d8ea;
+            padding: 4px 12px;
+            border-radius: 8px;
+            display: inline-block;
+            box-shadow: 2px 2px 0px #79bccc;
+        }
+
+        /* 第三章 急救包手帳按鈕 */
+        .kit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .kit-card {
+            background: #ffffff;
+            padding: 14px;
+            border-radius: 16px;
+            text-align: center;
+            border: 2px solid #ffccb6;
+            box-shadow: 3px 3px 0px #ffccb6;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .kit-card:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #ffccb6;
+        }
+
+        .kit-icon {
+            font-size: 26px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* 終章 手繪合格證 */
+        .cert-card {
+            background: #fffdf0;
+            border: 3px dashed #ffb3ba;
+            padding: 25px 20px;
+            border-radius: 24px;
+            text-align: center;
+            margin-top: 15px;
+            position: relative;
+            box-shadow: 5px 5px 0px #ffdfba;
+        }
+
+        .cert-badge {
+            width: 75px;
+            height: 75px;
+            background: #ffb3ba;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 0 auto 15px auto;
+            transform: rotate(-5deg);
+            border: 2px dashed #fff;
+            box-shadow: 0 0 0 3px #ffb3ba;
+        }
+
+        /* 手帳風互動彈出視窗 */
+        .alert-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(90, 75, 67, 0.4);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+        }
+
+        .alert-box {
+            background: #fffdf9;
+            width: 85%;
+            padding: 25px 20px;
+            border-radius: 24px;
+            text-align: center;
+            border: 3px solid #ffdfba;
+            box-shadow: 5px 5px 0px #e29292;
+            transform: scale(0.8);
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .alert-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .alert-overlay.show .alert-box {
+            transform: scale(1);
+        }
+
+        .alert-btn {
+            background: #ffb3ba;
+            color: white;
+            border: 2px solid #5a4b43;
+            padding: 6px 20px;
+            border-radius: 15px;
+            margin-top: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px #5a4b43;
+        }
+        .alert-btn:active {
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px #5a4b43;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <!-- 擬真活頁本扣環 -->
+        <div class="binder-rings">
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+            <div class="ring"></div>
+        </div>
+
+        <!-- 書頁視窗 -->
+        <div class="book-window">
+
+            <!-- 頁面 0：封面 -->
+            <div class="page page-cover active" id="page-0">
+                <div class="washi-tape"></div>
+                <div class="img-box">
+                    <img src="cover.png" alt="初級大人自救指南">
+                </div>
+                <div class="cover-title">🎨 初級大人的情緒急救手冊</div>
+                <p style="font-size:14px; color:#8c7e74; margin-top:12px; font-weight: bold;">讓我們一起練習，允許自己不完美 ✨</p>
+            </div>
+
+            <!-- 頁面 1：真實故事 -->
+            <div class="page" id="page-1">
+                <div class="washi-tape-left"></div>
+                <div class="diary-tag">✏️ My Story</div>
+                <div class="img-box">
+                    <img src="page1.png" alt="編輯作業初稿 1">
+                </div>
+                <div class="caption-box">
+                    <strong>Dear Diary 📝：</strong><br>
+                    今天打開群組，突然覺得大家都好厲害。有人做出超酷網頁、有人報告完美、有人方向明確...而我卡在原地懷疑自己。那一刻，焦慮排山倒海。但後來我發現：<b>原來，大家都只是在假裝成熟，我們都一樣在摸索。</b>
+                </div>
+            </div>
+
+            <!-- 頁面 2：第一章 壓力來源地圖 -->
+            <div class="page" id="page-2">
+                <div class="washi-tape"></div>
+                <div class="diary-tag">🔍 Chapter 1</div>
+                <div><h2 class="chapter-title" style="background:#ffb3ba; box-shadow: 2px 2px 0px #e29292;">💥 壓力來源地圖</h2></div>
+                <div class="img-box" style="height: 250px;">
+                    <img src="page2.png" alt="編輯作業初稿 2">
+                </div>
+                <div class="caption-box" style="padding:0; background:transparent; border:none;">
+                    <ul class="pressure-list">
+                        <li><span>📚</span> 課業壓力（堆積如山的報告與期望）</li>
+                        <li><span>👥</span> 人際關係（在迎合與自我間拉扯）</li>
+                        <li><span>🏠</span> 家庭期待（那些沉重卻甜蜜的負擔）</li>
+                        <li><span>🧭</span> 未來迷茫（不知道下一步該往哪走）</li>
+                        <li><span>📱</span> 社群比較（別人精彩人生的虛幻泡泡）</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 頁面 3：第二章 情緒覺察測驗 (增加即時互動) -->
+            <div class="page" id="page-3">
+                <div class="washi-tape-left"></div>
+                <div class="diary-tag">📝 Test Time</div>
+                <div><h2 class="chapter-title" style="background:#bce6e6; color:#3a5f5f; box-shadow: 2px 2px 0px #9ac2c2;">🩺 情緒覺察自我測驗</h2></div>
+                <p style="font-size:14px; color:#706055; margin-bottom:12px; font-weight: bold;">初級大人們，動動手指勾選看看：</p>
+                
+                <div style="flex:1; overflow-y:auto;" id="quiz-container">
+                    <label class="quiz-item" onclick="toggleQuiz(this)">
+                        <input type="checkbox" onclick="event.stopPropagation(); updateQuizCount();"> <span>最近經常失眠、睡不好</span>
+                    </label>
+                    <label class="quiz-item" onclick="toggleQuiz(this)">
+                        <input type="checkbox" onclick="event.stopPropagation(); updateQuizCount();"> <span>經常自我懷疑、覺得不夠好</span>
+                    </label>
+                    <label class="quiz-item" onclick="toggleQuiz(this)">
+                        <input type="checkbox" onclick="event.stopPropagation(); updateQuizCount();"> <span>忍不住拿自己和身邊的人比較</span>
+                    </label>
+                    <label class="quiz-item" onclick="toggleQuiz(this)">
+                        <input type="checkbox" onclick="event.stopPropagation(); updateQuizCount();"> <span>對原本有興趣的事提不起勁</span>
+                    </label>
+                    <label class="quiz-item" onclick="toggleQuiz(this)">
+                        <input type="checkbox" onclick="event.stopPropagation(); updateQuizCount();"> <span>容易感到莫名煩躁或焦慮</span>
+                    </label>
+                </div>
+                
+                <!-- 動態更新的互動框 -->
+                <div id="dynamic-status-box" style="background:#fff3cd; padding:12px; border-radius:14px; font-size:13px; text-align:center; color:#b57c1e; font-weight:bold; border: 2px dashed #f3cf7a;">
+                    點擊上方選項，幫自己把脈看看吧！
+                </div>
+            </div>
+
+            <!-- 頁面 4：第三章 情緒急救包 -->
+            <div class="page" id="page-4">
+                <div class="washi-tape"></div>
+                <div class="diary-tag">💊 First Aid</div>
+                <div><h2 class="chapter-title" style="background:#ffccb6; color:#6b4635; box-shadow: 2px 2px 0px #e2ab92;">🩹 內在情緒急救包</h2></div>
+                <div class="img-box" style="height: 240px;">
+                    <img src="page3.png" alt="編輯作業初稿 3">
+                </div>
+                <p style="font-size:14px; color:#5a4b43; font-weight: bold; margin-bottom: 5px;">點擊下方急救糖果，開啟療癒配方：</p>
+                
+                <div class="kit-grid">
+                    <div class="kit-card" onclick="showAlert('🌬 4-7-8 呼吸膠囊', '閉上眼，深吸氣4秒...憋氣7秒...最後吐氣8秒。重複3次，把亂掉的時鐘撥回當下。')">
+                        <span class="kit-icon">🌬</span>深呼吸
+                    </div>
+                    <div class="kit-card" onclick="showAlert('📖 焦慮倒垃圾日記', '拿出一張紙，把腦中的混亂一股腦寫下來，不需講究文法。寫完了，就把它揉掉扔了！')">
+                        <span class="kit-icon">📖</span>寫日記
+                    </div>
+                    <div class="kit-card" onclick="showAlert('☎ 樹洞求助熱線', '找個不用在你面前裝堅強的朋友，不一定要找到解答，光是被聽見，體感重力就會減半喔！')">
+                        <span class="kit-icon">☎</span>找人聊聊
+                    </div>
+                    <div class="kit-card" onclick="showAlert('🎵 散步轉換陣地', '原地站起來，去買杯飲料或散步10分鐘。耳機放首輕快的歌，重新整理大腦吧。')">
+                        <span class="kit-icon">🎵</span>散步聽歌
+                    </div>
+                </div>
+            </div>
+
+            <!-- 頁面 5：終章 頒發合格證 -->
+            <div class="page" style="justify-content:center;" id="page-5">
+                <div class="washi-tape-left" style="top: 20px;"></div>
+                <div style="text-align:center;"><h2 class="chapter-title" style="background:#d6ecbc; color:#4a5f35; box-shadow: 2px 2px 0px #b5cf96; margin-bottom: 5px;">✨ 恭喜修煉達成 ✨</h2></div>
+                
+                <div class="cert-card">
+                    <div class="cert-badge">初級大人<br>認證 💮</div>
+                    <div class="cert-name" style="font-size: 20px; color:#5a4b43;">親愛的初級大人</div>
+                    <p style="font-size:14px; line-height:1.6; color:#6b5a50; margin-top: 10px; text-align: left;">
+                        長大本來就是一場沒有標準答案的旅程。謝謝你今天耐心地讀到這裡。允許自己偶爾哭泣、偶爾停頓。<br><br>
+                        <span style="color:#e27c7c; display:block; text-align:center; font-size:16px; font-weight:bold;">🌟 你現在的樣子，就已經很好了。</span>
+                    </p>
+                </div>
+                
+                <p style="text-align:center; color:#a3958b; font-size:13px; margin-top:20px; font-weight: bold;">下課囉！把這本手帳分享給身邊也在努力的夥伴吧 ❤️</p>
+            </div>
+
+        </div>
+
+        <!-- 底部控制導覽 -->
+        <div class="nav-controls">
+            <button class="nav-btn" id="prev-btn" onclick="changePage(-1)">◀ 上一頁</button>
+            <div class="page-indicator" id="page-num">1 / 6</div>
+            <button class="nav-btn" id="next-btn" onclick="changePage(1)">下一頁 ▶</button>
+        </div>
+    </div>
+
+    <!-- 手帳風彈出小視窗 -->
+    <div class="alert-overlay" id="custom-alert" onclick="closeAlert()">
+        <div class="alert-box" onclick="event.stopPropagation()">
+            <div style="position: absolute; top: -12px; left: 20px; background: #ffdfba; padding: 2px 10px; font-size: 11px; font-weight: bold; border-radius: 5px; border: 2px solid #5a4b43;">FIRST AID</div>
+            <h3 id="alert-title" style="margin-bottom:12px; color:#e27c7c; font-size: 18px;"></h3>
+            <p id="alert-desc" style="font-size:14px; line-height:1.6; color:#5a4b43; text-align: left; background: #fff; padding: 10px; border-radius: 10px; border: 1px dashed #ccc;"></p>
+            <button class="alert-btn" onclick="closeAlert()">收到貼紙 🌟</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        const totalPages = 6;
+
+        function updateControls() {
+            document.getElementById('prev-btn').style.disabled = currentPage === 0;
+            document.getElementById('prev-btn').style.opacity = currentPage === 0 ? "0.4" : "1";
+            
+            if (currentPage === totalPages - 1) {
+                document.getElementById('next-btn').innerText = "再翻一次 📖";
+            } else {
+                document.getElementById('next-btn').innerText = "下一頁 ▶";
+            }
+            
+            document.getElementById('page-num').innerText = `${currentPage + 1} / ${totalPages}`;
+        }
+
+        function changePage(direction) {
+            if (currentPage === totalPages - 1 && direction === 1) {
+                document.getElementById(`page-${currentPage}`).classList.remove('active');
+                currentPage = 0;
+                document.getElementById(`page-${currentPage}`).classList.add('active');
+                updateControls();
+                return;
+            }
+
+            const newPage = currentPage + direction;
+            if (newPage >= 0 && newPage < totalPages) {
+                const currentEl = document.getElementById(`page-${currentPage}`);
+                const nextEl = document.getElementById(`page-${newPage}`);
+                
+                currentEl.classList.remove('active');
+                nextEl.classList.add('active');
+                
+                currentPage = newPage;
+                updateControls();
+            }
+        }
+
+        // 測驗點擊整行都能選取
+        function toggleQuiz(element) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            if(checkbox.checked) {
+                element.classList.add('selected');
+            } else {
+                element.classList.remove('selected');
+            }
+            updateQuizCount();
+        }
+
+        // 測驗動態互動邏輯
+        function updateQuizCount() {
+            const checkboxes = document.querySelectorAll('#quiz-container input[type="checkbox"]');
+            let count = 0;
+            checkboxes.forEach(cb => {
+                if(cb.checked) {
+                    count++;
+                    cb.parentElement.classList.add('selected');
+                } else {
+                    cb.parentElement.classList.remove('selected');
+                }
+            });
+
+            const statusBox = document.getElementById('dynamic-status-box');
+            if (count === 0) {
+                statusBox.style.background = "#fff3cd";
+                statusBox.style.color = "#b57c1e";
+                statusBox.style.borderColor = "#f3cf7a";
+                statusBox.innerHTML = "點擊上方選項，幫自己把脈看看吧！";
+            } else if (count >= 1 && count <= 2) {
+                statusBox.style.background = "#e2f0d9";
+                statusBox.style.color = "#385723";
+                statusBox.style.borderColor = "#a9d18e";
+                statusBox.innerHTML = `輕微警報（中了 ${count} 項）擴展一點防禦！下一頁的急救包正好適合你 🌱`;
+            } else {
+                statusBox.style.background = "#fce4d6";
+                statusBox.style.color = "#c65911";
+                statusBox.style.borderColor = "#f4b183";
+                statusBox.innerHTML = `⚠️ 續航力拉警報（中了 ${count} 項）太緊繃囉！請立刻翻到下一頁領取急救配方！`;
+            }
+        }
+
+        function showAlert(title, desc) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-desc').innerText = desc;
+            document.getElementById('custom-alert').classList.add('show');
+        }
+
+        function closeAlert() {
+            document.getElementById('custom-alert').classList.remove('show');
+        }
+
+        updateControls();
+    </script>
+</body>
+</html>
